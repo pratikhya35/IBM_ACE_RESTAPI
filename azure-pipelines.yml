@@ -25,7 +25,7 @@ stages:
               "$(ACE_HOME)\server\bin\mqsipackagebar" ^
                 -w "$(Build.SourcesDirectory)" ^
                 -a "$(Build.ArtifactStagingDirectory)\$(BAR_NAME)" ^
-                -k "$(PROJECT_NAME)"
+                -k "$(PROJECT_NAME)" ^
                 -y "$(REF_LIB_NAME)"
             displayName: 'Build BAR File'
 
