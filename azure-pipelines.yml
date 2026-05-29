@@ -21,7 +21,7 @@ stages:
           - checkout: self
 
           - script: |
-              call "$(ACE_HOME)\tools\mqsiprofile.cmd"
+              call "$(ACE_HOME)\server\bin\mqsiprofile.cmd"
               "$(ACE_HOME)\tools\mqsipackagebar" ^
                 -w "$(Build.SourcesDirectory)" ^
                 -a "$(Build.ArtifactStagingDirectory)\$(BAR_NAME)" ^
