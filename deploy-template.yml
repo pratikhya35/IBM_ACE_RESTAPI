@@ -21,7 +21,7 @@ steps:
 
   # Step 2: Remove existing deployment
   - script: |
-      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
       mqsideploy "${{ parameters.integrationNode }}" ^
         --integration-server "${{ parameters.integrationServer }}" ^
         --resources-to-delete "${{ parameters.barName }}"
