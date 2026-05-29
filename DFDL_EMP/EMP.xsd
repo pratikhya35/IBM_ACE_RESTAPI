@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xsd:schema xmlns:dfdl="http://www.ogf.org/dfdl/dfdl-1.0/" xmlns:fn="http://www.w3.org/2005/xpath-functions" xmlns:ibmDfdlExtn="http://www.ibm.com/dfdl/extensions" xmlns:ibmSchExtn="http://www.ibm.com/schema/extensions" xmlns:recSepFieldsFmt="http://www.ibm.com/dfdl/RecordSeparatedFieldFormat" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+        
+  
+  <xsd:import namespace="http://www.ibm.com/dfdl/RecordSeparatedFieldFormat" schemaLocation="IBMdefined/RecordSeparatedFieldFormat.xsd"/>
+        
+  
+  <xsd:annotation>
+        		
+    
+    <xsd:appinfo source="http://www.ogf.org/dfdl/">
+            			
+      
+      <dfdl:format encoding="{$dfdl:encoding}" escapeSchemeRef="" occursCountKind="implicit" ref="recSepFieldsFmt:RecordSeparatedFieldsFormat"/>
+            		
+    
+    </xsd:appinfo>
+        	
+  
+  </xsd:annotation>
+    	
+  
+  <xsd:element ibmSchExtn:docRoot="true" name="EMPLOYEE">
+        		
+    
+    <xsd:complexType>
+            			
+      
+      <xsd:sequence dfdl:separator="" dfdl:separatorSuppressionPolicy="anyEmpty">
+                				
+        
+        <xsd:element dfdl:initiator="EMP(" dfdl:terminator=")%CR;%LF;" maxOccurs="unbounded" name="EMP">
+                    					
+          
+          <xsd:complexType>
+                        						
+            
+            <xsd:sequence dfdl:initiatedContent="yes" dfdl:separator="," dfdl:separatorSuppressionPolicy="anyEmpty">
+                            							
+              							
+              							
+                            
+              <xsd:element dfdl:initiator="NM=" name="EMPNM">
+                <xsd:complexType>
+                  <xsd:sequence dfdl:separator="|">
+                    <xsd:element name="FNM" type="xsd:string"/>
+                    <xsd:element name="LNM" type="xsd:string"/>
+                  </xsd:sequence>
+                </xsd:complexType>
+              </xsd:element>
+                                          
+              <xsd:element dfdl:initiator="ID=" name="EMPID" type="xsd:string"/>
+                            						
+                            
+              <xsd:element dfdl:initiator="ADD=" name="EMPADD">
+                <xsd:complexType>
+                  <xsd:sequence dfdl:separator="-">
+                    <xsd:element name="CITY" type="xsd:string"/>
+                    <xsd:element name="STATE" type="xsd:string"/>
+                    <xsd:element name="PIN" type="xsd:string"/>
+                  </xsd:sequence>
+                </xsd:complexType>
+              </xsd:element>
+                                      
+            </xsd:sequence>
+                        					
+          
+          </xsd:complexType>
+                    				
+        
+        </xsd:element>
+                			
+      
+      </xsd:sequence>
+            		
+    
+    </xsd:complexType>
+        	
+  
+  </xsd:element>
+    
+
+</xsd:schema>
