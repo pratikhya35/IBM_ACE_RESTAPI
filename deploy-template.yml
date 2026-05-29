@@ -34,7 +34,7 @@ steps:
       call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
       mqsideploy "${{ parameters.integrationNode }}" ^
         -e "${{ parameters.integrationServer }}" ^
-        -b "$(System.ArtifactsDirectory)\bar-artifact\${{ parameters.barName }}" ^
+        -a "$(System.ArtifactsDirectory)\bar-artifact\${{ parameters.barName }}" ^
         -m
     displayName: 'Deploy BAR to ${{ parameters.environment }}'
 
