@@ -1,0 +1,107 @@
+trigger:
+  - main
+
+pool:
+  name: : ace-agent-pool
+
+# Link all variable groups ✅
+variables:
+  - group: common-variables     # ACE_HOME, BAR_NAME, PROJECT_NAME
+  - group: dev-variables        # DEV_NODE, DEV_SERVER
+  - group: qa-variables         # QA_NODE, QA_SERVER
+  - group: prod-variables       # PROD_NODE, PROD_SERVER
+
+stages:
+
+  - stage: Build
+    displayName: '1 - Build BAR File'
+    jobs:
+      - job: BuildBAR
+        steps:
+          - checkout: self
+
+          - script: |
+              call "$(ACE_HOME)\tools\mqsiprofile.cmd"
+              "$(ACE_HOME)\tools\mqsipackagebar" ^
+                -w "$(Build.SourcesDirectory)" ^
+                -a "$(Build.ArtifactStagingDirectory)\$(BAR_NAME)" ^
+                -k "$(PROJECT_NAME)"
+            displayName: 'Build BAR File'
+
+          - task: PublishBuildArtifacts@1
+            inputs:
+              pathToPublish: '$(Build.ArtifactStagingDirectory)'
+              artifactName: 'bar-artifact'
+            displayName: 'Publish BAR Artifact'
+
+  - stage: Deploy_DEV
+    displayName: '2 - Deploy to DEV'
+    dependsOn: Build
+    condition: succeeded()
+    jobs:
+      - deployment: DeployDEV
+        environment: 'DEV'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadBuildArtifacts@1
+                  inputs:
+                    artifactName: 'bar-artifact'
+                    downloadPath: '$(System.ArtifactsDirectory)'
+
+                - template: deploy-template.yml
+                  parameters:
+                    environment: 'DEV'
+                    integrationNode: $(DEV_NODE)       # ← from dev-variables group ✅
+                    integrationServer: $(DEV_SERVER)   # ← from dev-variables group ✅
+                    aceHome: $(ACE_HOME)               # ← from common-variables group ✅
+                    barName: $(BAR_NAME)               # ← from common-variables group ✅
+
+  - stage: Deploy_QA
+    displayName: '3 - Deploy to QA'
+    dependsOn: Deploy_DEV
+    condition: succeeded()
+    jobs:
+      - deployment: DeployQA
+        environment: 'QA'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadBuildArtifacts@1
+                  inputs:
+                    artifactName: 'bar-artifact'
+                    downloadPath: '$(System.ArtifactsDirectory)'
+
+                - template: deploy-template.yml
+                  parameters:
+                    environment: 'QA'
+                    integrationNode: $(QA_NODE)        # ← from qa-variables group ✅
+                    integrationServer: $(QA_SERVER)    # ← from qa-variables group ✅
+                    aceHome: $(ACE_HOME)
+                    barName: $(BAR_NAME)
+
+  - stage: Deploy_PROD
+    displayName: '4 - Deploy to PROD'
+    dependsOn: Deploy_QA
+    condition: succeeded()
+    jobs:
+      - deployment: DeployPROD
+        environment: 'PROD'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadBuildArtifacts@1
+                  inputs:
+                    artifactName: 'bar-artifact'
+                    downloadPath: '$(System.ArtifactsDirectory)'
+
+                - template: deploy-template.yml
+                  parameters:
+                    environment: 'PROD'
+                    integrationNode: $(PROD_NODE)      # ← from prod-variables group ✅
+                    integrationServer: $(PROD_SERVER)  # ← from prod-variables group ✅
+                    aceHome: $(ACE_HOME)
+                    barName: $(BAR_NAME)
