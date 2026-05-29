@@ -53,10 +53,10 @@ stages:
                 - template: deploy-template.yml
                   parameters:
                     environment: 'DEV'
-                    integrationNode: $[variables.DEV_NODE]       # ← from dev-variables group ✅
-                    integrationServer: $[variables.DEV_SERVER]   # ← from dev-variables group ✅
-                    aceHome: $[variables.ACE_HOME]               # ← from common-variables group ✅
-                    barName: $[variables.BAR_NAME]               # ← from common-variables group ✅
+                    integrationNode: $(DEV_NODE)       # ← from dev-variables group ✅
+                    integrationServer: $(DEV_SERVER)   # ← from dev-variables group ✅
+                    aceHome: $(ACE_HOME)               # ← from common-variables group ✅
+                    barName: $(BAR_NAME)               # ← from common-variables group ✅
 
   - stage: Deploy_QA
     displayName: '3 - Deploy to QA'
