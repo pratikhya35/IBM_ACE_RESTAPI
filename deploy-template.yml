@@ -1,6 +1,4 @@
 # deploy-template.yml
-# Reusable template - only deploys and verifies
-# Called from azure-pipelines.yml with parameters
 
 parameters:
   - name: environment
@@ -18,14 +16,13 @@ steps:
 
   # Step 1: Set ACE environment
   - script: |
-      call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
+      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
     displayName: 'Set ACE Environment - ${{ parameters.environment }}'
 
   # Step 2: Remove existing deployment
   - script: |
-      call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
-      "${{ parameters.aceHome }}\server\bin\mqsideploy" ^
-        -n "${{ parameters.integrationNode }}" ^
+      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      mqsideploy "${{ parameters.integrationNode }}" ^
         -e "${{ parameters.integrationServer }}" ^
         -d ^
         -m
@@ -34,19 +31,17 @@ steps:
 
   # Step 3: Deploy BAR file
   - script: |
-      call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
-      "${{ parameters.aceHome }}\server\bin\mqsideploy" ^
-        -n "${{ parameters.integrationNode }}" ^
+      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      mqsideploy "${{ parameters.integrationNode }}" ^
         -e "${{ parameters.integrationServer }}" ^
-        -a "$(System.ArtifactsDirectory)\bar-artifact\${{ parameters.barName }}" ^
+        -b "$(System.ArtifactsDirectory)\bar-artifact\${{ parameters.barName }}" ^
         -m
-    displayName: 'Deploy BAR to ${{ parameters.environment }} - ${{ parameters.integrationNode }}/${{ parameters.integrationServer }}'
+    displayName: 'Deploy BAR to ${{ parameters.environment }}'
 
   # Step 4: Verify deployment
   - script: |
-      call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
-      "${{ parameters.aceHome }}\server\bin\mqsilist" ^
-        "${{ parameters.integrationNode }}" ^
+      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      mqsilist "${{ parameters.integrationNode }}" ^
         -e "${{ parameters.integrationServer }}" ^
         -r
     displayName: 'Verify Deployment - ${{ parameters.environment }}'
