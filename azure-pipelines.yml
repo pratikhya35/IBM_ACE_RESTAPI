@@ -22,7 +22,7 @@ stages:
 
           - script: |
               call "$(ACE_HOME)\server\bin\mqsiprofile.cmd"
-              "$(ACE_HOME)\tools\mqsipackagebar" ^
+              "$(ACE_HOME)\server\bin\mqsipackagebar" ^
                 -w "$(Build.SourcesDirectory)" ^
                 -a "$(Build.ArtifactStagingDirectory)\$(BAR_NAME)" ^
                 -k "$(PROJECT_NAME)"
