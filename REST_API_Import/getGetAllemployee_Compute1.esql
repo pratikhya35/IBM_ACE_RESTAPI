@@ -1,0 +1,53 @@
+
+
+CREATE COMPUTE MODULE getGetAllemployee_Compute1
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		-- CALL CopyMessageHeaders();
+		-- CALL CopyEntireMessage();
+		
+		DECLARE REF_IN REFERENCE TO InputRoot.DFDL.EMPLOYEE.EMP;
+		
+		CREATE FIELD OutputRoot.JSON.Data;
+		CREATE FIELD OutputRoot.JSON.Data.Employees IDENTITY(JSON.Array)Employees;
+		
+		DECLARE REF_OUT REFERENCE TO OutputRoot.JSON.Data.Employees;
+		DECLARE REF_OUTItem REFERENCE TO REF_OUT.Item;
+		
+		WHILE LASTMOVE(REF_IN) DO
+			
+			CREATE LASTCHILD OF REF_OUT AS REF_OUTItem NAME 'Item' ;
+			
+			SET REF_OUTItem.EmpName.Fname = REF_IN.EMPNM.FNM;
+			SET REF_OUTItem.EmpName.Lname = REF_IN.EMPNM.LNM;
+			SET REF_OUTItem.EmpID = REF_IN.EMPID;
+			
+			SET REF_OUTItem.EmpAdd.City = REF_IN.EMPADD.CITY;
+			SET REF_OUTItem.EmpAdd.State = REF_IN.EMPADD.STATE;
+			SET REF_OUTItem.EmpAdd.Pin = REF_IN.EMPADD.PIN;
+			
+			MOVE REF_IN  NEXTSIBLING REPEAT TYPE NAME ;
+		 
+		END WHILE;
+
+		 
+		
+		
+		
+		RETURN TRUE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+
+	CREATE PROCEDURE CopyEntireMessage() BEGIN
+		SET OutputRoot = InputRoot;
+	END;
+END MODULE;

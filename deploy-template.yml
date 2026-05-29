@@ -1,0 +1,52 @@
+# deploy-template.yml
+# Reusable template - only deploys and verifies
+# Called from azure-pipelines.yml with parameters
+
+parameters:
+  - name: environment
+    type: string
+  - name: integrationNode
+    type: string
+  - name: integrationServer
+    type: string
+  - name: aceHome
+    type: string
+  - name: barName
+    type: string
+
+steps:
+
+  # Step 1: Set ACE environment
+  - script: |
+      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+    displayName: 'Set ACE Environment - ${{ parameters.environment }}'
+
+  # Step 2: Remove existing deployment
+  - script: |
+      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      "${{ parameters.aceHome }}\tools\mqsideploy" ^
+        -n "${{ parameters.integrationNode }}" ^
+        -e "${{ parameters.integrationServer }}" ^
+        -d ^
+        -m
+    displayName: 'Remove Existing Deployment - ${{ parameters.environment }}'
+    continueOnError: true
+
+  # Step 3: Deploy BAR file
+  - script: |
+      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      "${{ parameters.aceHome }}\tools\mqsideploy" ^
+        -n "${{ parameters.integrationNode }}" ^
+        -e "${{ parameters.integrationServer }}" ^
+        -a "$(System.ArtifactsDirectory)\bar-artifact\${{ parameters.barName }}" ^
+        -m
+    displayName: 'Deploy BAR to ${{ parameters.environment }} - ${{ parameters.integrationNode }}/${{ parameters.integrationServer }}'
+
+  # Step 4: Verify deployment
+  - script: |
+      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      "${{ parameters.aceHome }}\tools\mqsilist" ^
+        "${{ parameters.integrationNode }}" ^
+        -e "${{ parameters.integrationServer }}" ^
+        -r
+    displayName: 'Verify Deployment - ${{ parameters.environment }}'
