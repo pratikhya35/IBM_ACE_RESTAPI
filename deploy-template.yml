@@ -21,13 +21,12 @@ steps:
 
   # Step 2: Remove existing deployment
   - script: |
-      call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
+      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
       mqsideploy "${{ parameters.integrationNode }}" ^
-        -e "${{ parameters.integrationServer }}" ^
-        -d ^
-        -m
+        --integration-server "${{ parameters.integrationServer }}" ^
+        --resources-to-delete "${{ parameters.barName }}"
     displayName: 'Remove Existing Deployment - ${{ parameters.environment }}'
-    continueOnError: true
+    continueOnError: true 
 
   # Step 3: Deploy BAR file
   - script: |
