@@ -1,0 +1,79 @@
+openapi: 3.0.1
+info:
+  title: REST_API_Import
+  description: REST_API_Import
+  version: 1.0.0
+servers:
+- url: /rest_api_Import/v1
+paths:
+  /Addemployee:
+    post:
+      description: Create a Employee
+      operationId: Addemployee
+      requestBody:
+        description: The request body for the operation
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Employees'
+        required: true
+      responses:
+        "200":
+          description: The operation was successful.
+          content:
+            application/json:
+              schema:
+                type: string
+      x-codegen-request-body-name: body
+  /getemployee/{ID}:
+    get:
+      description: Retrieve ID
+      operationId: getID
+      parameters:
+      - name: ID
+        in: path
+        required: true
+        schema:
+          type: number
+      responses:
+        "200":
+          description: The operation was successful.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employees'
+  /getAllemployee:
+    get:
+      description: Retrieve getAllemployee
+      operationId: getGetAllemployee
+      responses:
+        "200":
+          description: The operation was successful.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employees'
+components:
+  schemas:
+    Employees:
+      type: object
+      properties:
+        EmpName:
+          type: object
+          properties:
+            Fname:
+              type: string
+            Lname:
+              type: string
+        EmpID:
+          type: string
+        EmpAdd:
+          type: object
+          properties:
+            City:
+              type: string
+            State:
+              type: string
+            Pin:
+              type: number
+x-original-swagger-version: "2.0"
