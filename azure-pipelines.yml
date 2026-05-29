@@ -2,7 +2,7 @@ trigger:
   - main
 
 pool:
-  name: : ace-agent-pool
+  name: ace-agent-pool
 
 # Link all variable groups ✅
 variables:
