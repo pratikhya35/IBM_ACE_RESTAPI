@@ -16,12 +16,12 @@ steps:
 
   # Step 1: Set ACE environment
   - script: |
-      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
     displayName: 'Set ACE Environment - ${{ parameters.environment }}'
 
   # Step 2: Remove existing deployment
   - script: |
-      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
       mqsideploy "${{ parameters.integrationNode }}" ^
         -e "${{ parameters.integrationServer }}" ^
         -d ^
@@ -31,7 +31,7 @@ steps:
 
   # Step 3: Deploy BAR file
   - script: |
-      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
       mqsideploy "${{ parameters.integrationNode }}" ^
         -e "${{ parameters.integrationServer }}" ^
         -b "$(System.ArtifactsDirectory)\bar-artifact\${{ parameters.barName }}" ^
@@ -40,7 +40,7 @@ steps:
 
   # Step 4: Verify deployment
   - script: |
-      call "${{ parameters.aceHome }}\tools\mqsiprofile.cmd"
+      call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
       mqsilist "${{ parameters.integrationNode }}" ^
         -e "${{ parameters.integrationServer }}" ^
         -r
