@@ -11,6 +11,8 @@ parameters:
     type: string
   - name: barName
     type: string
+  - name: projectName            # ← added: exact app name shown in mqsilist
+    type: string
 
 steps:
 
@@ -19,22 +21,23 @@ steps:
       call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
     displayName: 'Set ACE Environment - ${{ parameters.environment }}'
 
-  # Step 2: Remove existing deployment
+  # Step 2: Remove existing app resource only
+  # --resources-to-delete removes ONLY named resource - others untouched
   - script: |
       call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
       mqsideploy "${{ parameters.integrationNode }}" ^
         --integration-server "${{ parameters.integrationServer }}" ^
-        --resources-to-delete "${{ parameters.barName }}"
-    displayName: 'Remove Existing Deployment - ${{ parameters.environment }}'
-    continueOnError: true 
+        --resources-to-delete "${{ parameters.projectName }}"
+    displayName: 'Remove Existing App - ${{ parameters.environment }}'
+    continueOnError: true
 
   # Step 3: Deploy BAR file
+  # --bar-file deploys without --clear so other resources untouched
   - script: |
       call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
       mqsideploy "${{ parameters.integrationNode }}" ^
-        -e "${{ parameters.integrationServer }}" ^
-        -a "$(System.ArtifactsDirectory)\bar-artifact\${{ parameters.barName }}" ^
-        -m
+        --integration-server "${{ parameters.integrationServer }}" ^
+        --bar-file "$(System.ArtifactsDirectory)\bar-artifact\${{ parameters.barName }}"
     displayName: 'Deploy BAR to ${{ parameters.environment }}'
 
   # Step 4: Verify deployment
