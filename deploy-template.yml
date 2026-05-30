@@ -7,8 +7,6 @@ parameters:
     type: string
   - name: integrationServer
     type: string
-  - name: projectName
-    type: string
   - name: aceHome
     type: string
   - name: barName
@@ -26,7 +24,7 @@ steps:
       call "${{ parameters.aceHome }}\server\bin\mqsiprofile.cmd"
       mqsideploy "${{ parameters.integrationNode }}" ^
         --integration-server "${{ parameters.integrationServer }}" ^
-        --resources-to-delete "${{ parameters.projectName }}"
+        --resources-to-delete "${{ parameters.barName }}"
     displayName: 'Remove Existing Deployment - ${{ parameters.environment }}'
     continueOnError: true 
 
