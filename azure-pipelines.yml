@@ -4,9 +4,9 @@ trigger:
 pool:
   name: ace-agent-pool
 
-# Link all variable groups ✅
+# Link all variable groups
 variables:
-  - group: common-variables     # ACE_HOME, BAR_NAME, PROJECT_NAME
+  - group: common-variables     # ACE_HOME, BAR_NAME, PROJECT_NAME, REF_LIB_NAME
   - group: dev-variables        # DEV_NODE, DEV_SERVER
   - group: qa-variables         # QA_NODE, QA_SERVER
   - group: prod-variables       # PROD_NODE, PROD_SERVER
@@ -15,6 +15,8 @@ stages:
 
   - stage: Build
     displayName: '1 - Build BAR File'
+    variables:
+      - group: common-variables
     jobs:
       - job: BuildBAR
         steps:
@@ -39,6 +41,9 @@ stages:
     displayName: '2 - Deploy to DEV'
     dependsOn: Build
     condition: succeeded()
+    variables:
+      - group: common-variables
+      - group: dev-variables
     jobs:
       - deployment: DeployDEV
         environment: 'DEV'
@@ -54,15 +59,19 @@ stages:
                 - template: deploy-template.yml
                   parameters:
                     environment: 'DEV'
-                    integrationNode: $(DEV_NODE)       # ← from dev-variables group ✅
-                    integrationServer: $(DEV_SERVER)   # ← from dev-variables group ✅
-                    aceHome: $(ACE_HOME)               # ← from common-variables group ✅
-                    barName: $(BAR_NAME)               # ← from common-variables group ✅
+                    integrationNode: $(DEV_NODE)
+                    integrationServer: $(DEV_SERVER)
+                    aceHome: $(ACE_HOME)
+                    barName: $(BAR_NAME)
+                    projectName: $(PROJECT_NAME)       # ← added ✅
 
   - stage: Deploy_QA
     displayName: '3 - Deploy to QA'
     dependsOn: Deploy_DEV
     condition: succeeded()
+    variables:
+      - group: common-variables
+      - group: qa-variables
     jobs:
       - deployment: DeployQA
         environment: 'QA'
@@ -78,15 +87,19 @@ stages:
                 - template: deploy-template.yml
                   parameters:
                     environment: 'QA'
-                    integrationNode: $(QA_NODE)        # ← from qa-variables group ✅
-                    integrationServer: $(QA_SERVER)    # ← from qa-variables group ✅
+                    integrationNode: $(QA_NODE)
+                    integrationServer: $(QA_SERVER)
                     aceHome: $(ACE_HOME)
                     barName: $(BAR_NAME)
+                    projectName: $(PROJECT_NAME)       # ← added ✅
 
   - stage: Deploy_PROD
     displayName: '4 - Deploy to PROD'
     dependsOn: Deploy_QA
     condition: succeeded()
+    variables:
+      - group: common-variables
+      - group: prod-variables
     jobs:
       - deployment: DeployPROD
         environment: 'PROD'
@@ -102,7 +115,8 @@ stages:
                 - template: deploy-template.yml
                   parameters:
                     environment: 'PROD'
-                    integrationNode: $(PROD_NODE)      # ← from prod-variables group ✅
-                    integrationServer: $(PROD_SERVER)  # ← from prod-variables group ✅
+                    integrationNode: $(PROD_NODE)
+                    integrationServer: $(PROD_SERVER)
                     aceHome: $(ACE_HOME)
                     barName: $(BAR_NAME)
+                    projectName: $(PROJECT_NAME)       # ← added ✅
