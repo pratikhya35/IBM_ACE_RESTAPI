@@ -56,7 +56,6 @@ stages:
                     environment: 'DEV'
                     integrationNode: $(DEV_NODE)       # ← from dev-variables group ✅
                     integrationServer: $(DEV_SERVER)   # ← from dev-variables group ✅
-					          projectName: $(PROJECT_NAME)
                     aceHome: $(ACE_HOME)               # ← from common-variables group ✅
                     barName: $(BAR_NAME)               # ← from common-variables group ✅
 
@@ -81,7 +80,6 @@ stages:
                     environment: 'QA'
                     integrationNode: $(QA_NODE)        # ← from qa-variables group ✅
                     integrationServer: $(QA_SERVER)    # ← from qa-variables group ✅
-					          projectName: $(PROJECT_NAME)
                     aceHome: $(ACE_HOME)
                     barName: $(BAR_NAME)
 
@@ -106,6 +104,5 @@ stages:
                     environment: 'PROD'
                     integrationNode: $(PROD_NODE)      # ← from prod-variables group ✅
                     integrationServer: $(PROD_SERVER)  # ← from prod-variables group ✅
-					          projectName: $(PROJECT_NAME)
                     aceHome: $(ACE_HOME)
                     barName: $(BAR_NAME)
